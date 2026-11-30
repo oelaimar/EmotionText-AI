@@ -18,7 +18,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = PROJECT_ROOT / "config" / "config.yaml"
 
 
-def load_config(path=CONFIG_PATH) -> dict:
+def load_config(path: Path=CONFIG_PATH) -> dict:
     """Read the YAML configuration file and return it as a dictionary.
 
     Args:
