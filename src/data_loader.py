@@ -84,4 +84,10 @@ def save_processed(splits: dict[str, pd.DataFrame], config: dict) -> None:
     for name, df in splits.items():
         df.to_csv(processed_dir / f"{name}.csv", index=False)
         
-    
+def load_processed(config: dict) -> dict[str, pd.DataFrame]:
+    """Load the cleaned splits saved in data/processed/ by notebook 01."""
+    processed_dir = PROJECT_ROOT / config["data"]["processed_dir"]
+    return {
+        s: pd.read_csv(processed_dir / f"{s}.csv", keep_default_na=False)
+        for s in SPLITS
+    }
