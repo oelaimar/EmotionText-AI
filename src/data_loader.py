@@ -75,3 +75,13 @@ def load_emotion_dataset(config: dict, force_download: bool=False) -> dict[str, 
 
     labels = config["data"]["labels"]
     return {name: add_emotion_column(df, labels) for name, df in splits.items()}
+
+def save_processed(splits: dict[str, pd.DataFrame], config: dict) -> None:
+    """Save each cleaned split as a CSV in data/processed/."""
+    
+    processed_dir = PROJECT_ROOT / config["data"]["processed_dir"]
+    processed_dir.mkdir(parents=True, exist_ok=True)
+    for name, df in splits.items():
+        df.to_csv(processed_dir / f"{name}.csv", index=False)
+        
+    
