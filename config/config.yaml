@@ -1,0 +1,52 @@
+# ============================================================
+# config.yaml — EmotionText AI
+# Single source of truth for all project parameters
+# ============================================================
+
+seed: 42                       # same seed = same splits, same weights init → reproducible results
+
+# ---------- Data ----------
+data:
+  dataset_name: "dair-ai/emotion"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  labels: ["sadness", "joy", "love", "anger", "fear", "surprise"]   # index = label id (0..5)
+
+# ---------- Text preparation ----------
+preprocessing:
+  vocab_size: 10000            # keep the 10,000 most frequent words (fitted on TRAIN only)
+  oov_token: "<OOV>"           # replaces words never seen in train
+  max_len: 50                  # TEMPORARY — set from the 95th percentile
+  padding: "post"              # add zeros at the end of short sequences
+  truncating: "post"           # cut long sequences at the end
+
+# ---------- Baseline: TF-IDF + Logistic Regression ----------
+baseline:
+  max_features: 10000          # same vocabulary size as the RNNs → fairer comparison
+  ngram_range: [1, 2]          # single words + pairs of words ("not happy")
+  max_iter: 1000               # enough iterations for the solver to converge
+  class_weight: "balanced"
+
+# ---------- Recurrent models (SimpleRNN & LSTM share these) ----------
+model:
+  embedding_dim: 100           # each word becomes a vector of 100 numbers
+  rnn_units: 64                # size of the recurrent layer's memory
+  dropout: 0.3                 # randomly drop 30% of connections → less overfitting
+  num_classes: 6
+
+# ---------- Training ----------
+training:
+  learning_rate: 0.001         # Adam's default — a safe starting point
+  epochs: 20                   # upper limit; EarlyStopping usually stops earlier
+  batch_size: 64
+  early_stopping_patience: 3   # stop if val_loss doesn't improve for 3 epochs
+  monitor: "val_loss"
+
+# ---------- Outputs ----------
+paths:
+  models_dir: "models"
+  model_file: "models/best_model.keras"
+  baseline_file: "models/baseline_tfidf_logreg.joblib"
+  vocab_file: "models/vocab.json"
+  inference_config_file: "models/config.json"   # max_len, labels… needed by predict.py
+  figures_dir: "reports/figures"
