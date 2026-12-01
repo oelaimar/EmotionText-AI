@@ -50,3 +50,4 @@ paths:
   vocab_file: "models/vocab.json"
   inference_config_file: "models/config.json"   # max_len, labels… needed by predict.py
   figures_dir: "reports/figures"
+  metrics_dir: "reports/metrics"                # validation/test scores of each model (JSON)
