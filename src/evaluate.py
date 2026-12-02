@@ -9,6 +9,7 @@ import json
 from pathlib import Path
  
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 import seaborn as sns
 from sklearn.metrics import (
@@ -105,3 +106,43 @@ def save_metrics(metrics: dict, path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2)
+
+def plot_history(history: dict, title: str, save_path=None):
+    """Plot training vs validation loss and accuracy, epoch by epoch (EMO-31).
+ 
+    How to read it:
+      - both curves go down together            -> the model is learning
+      - train keeps improving, validation gets worse -> overfitting (memorising train)
+      - both stay high                          -> underfitting (model too simple / too few epochs)
+ 
+    Args:
+        history (dict): `model.fit(...).history` (keys: loss, val_loss, accuracy, val_accuracy).
+        title (str): figure title (e.g. the model name).
+        save_path: optional path to save the figure as PNG.
+    """
+    epochs = range(1, len(history["loss"]) + 1)
+    best_epoch = int(min(range(len(history["val_loss"])), key=history["val_loss"].__getitem__)) + 1
+    
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+    for ax, metric in zip(axes, ["loss", "accuracy"]):
+        ax.plot(epochs, history[metric], marker="o", label=f"train {metric}")
+        ax.plot(epochs, history[f"val_{metric}"], marker="o", label=f"validation {metric}")
+        ax.axvline(best_epoch, color="grey", linestyle="--", label=f"best epoch ({best_epoch})")
+        ax.set(xlabel="Epoch", ylabel=metric.capitalize(), title=f"{title} — {metric}")
+        ax.legend()
+    plt.tight_layout()
+    if save_path is not None:
+        plt.savefig(save_path, dpi=150, bbox_inches="tight")
+    plt.show()
+    
+def evaluate_on_validation(model, history, duration, X_val, y_val_int):
+    """Validation metrics + training info for one model."""
+    y_pred = model.predict(X_val, verbose=0).argmax(axis=1)
+    metrics = compute_metrics(y_val_int, y_pred)
+    metrics.update({
+        "train_time_s": round(duration, 1),
+        "epochs_run": len(history["loss"]),
+        "best_epoch": int(np.argmin(history["val_loss"])) + 1,
+        "n_params": model.count_params(),
+    })
+    return metrics

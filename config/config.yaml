@@ -16,7 +16,7 @@ data:
 preprocessing:
   vocab_size: 10000            # keep the 10,000 most frequent words (fitted on TRAIN only)
   oov_token: "<OOV>"           # replaces words never seen in train
-  max_len: 50                  # TEMPORARY — set from the 95th percentile
+  max_len: 41                  # 95th percentile
   padding: "post"              # add zeros at the end of short sequences
   truncating: "post"           # cut long sequences at the end
 

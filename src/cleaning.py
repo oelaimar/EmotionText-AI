@@ -1,6 +1,3 @@
-"""
-cleaning.py — Data quality checks and text cleaning rules.
-"""
 import pandas as pd
 import re
 
@@ -16,11 +13,7 @@ def find_conflicting_texts(df: pd.DataFrame, text_col: str = "text") -> pd.Index
     return labels_per_text[labels_per_text > 1].index
 
 def quality_report(df: pd.DataFrame, num_classes: int = 6, text_col: str = "text") -> dict:
-    """Count every data quality problem in one split (does not modify df).
-
-    Returns:
-        dict: number of rows affected by each problem.
-    """
+    """Count every data quality problem in one split (does not modify df)."""
     conflicting_texts = find_conflicting_texts(df)
 
     return {
@@ -33,11 +26,7 @@ def quality_report(df: pd.DataFrame, num_classes: int = 6, text_col: str = "text
     }
 
 def remove_invalid_rows(df: pd.DataFrame, num_classes: int = 6, text_col: str = "text") -> pd.DataFrame:
-    """Remove missing/empty texts, invalid labels, conflicts and exact duplicates.
-
-    Returns:
-        pd.DataFrame: a cleaned copy with a fresh index.
-    """
+    """Remove missing/empty texts, invalid labels, conflicts and exact duplicates."""
     df = df.copy()
     # drop rows with missing text
     df = df.dropna(subset=[text_col])
@@ -53,11 +42,7 @@ def remove_invalid_rows(df: pd.DataFrame, num_classes: int = 6, text_col: str = 
     return df.reset_index(drop=True)
 
 def remove_cross_split_overlap(splits: dict[str, pd.DataFrame], text_col: str = "text") -> tuple[dict[str, pd.DataFrame], int]:
-    """Remove from TRAIN any text that also appears in validation or test (prevents leakage).
-
-    Returns:
-        tuple: (new splits dict, number of train rows removed)
-    """
+    """Remove from TRAIN any text that also appears in validation or test (prevents leakage)."""
     eval_texts = set(splits["validation"][text_col]) | set(splits["test"][text_col])
     train = splits["train"]
     # keep only train rows whose text is NOT in eval_texts
@@ -70,14 +55,7 @@ def remove_cross_split_overlap(splits: dict[str, pd.DataFrame], text_col: str = 
     return new_splits, n_removed
 
 def clean_text(text) -> str:
-    """Clean one message: lowercase → URLs & mentions → punctuation & digits → spaces.
-
-    Args:
-        text: the raw message (anything that is not a string returns "").
-
-    Returns:
-        str: the cleaned message.
-    """
+    """Clean one message: lowercase → URLs & mentions → punctuation & digits → spaces."""
     
     # None, NaN, numbers → empty text
     if not isinstance(text, str):        
