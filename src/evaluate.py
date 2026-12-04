@@ -20,20 +20,7 @@ from sklearn.metrics import (
 )
 
 def compute_metrics(y_true, y_pred) -> dict:
-    """Compute the main metrics for a multi-class classifier.
- 
-    - accuracy: share of correct predictions (can look good even if rare classes are ignored)
-    - macro precision / recall / F1: average over the 6 emotions, each emotion counts EQUALLY
-      -> the fairest summary when classes are imbalanced
-    - weighted F1: average weighted by class size
- 
-    Args:
-        y_true: true labels (integers).
-        y_pred: predicted labels (integers).
- 
-    Returns:
-        dict: metric name -> value (rounded to 4 decimals).
-    """
+    """Compute the main metrics for a multi-class classifier."""
     
     precision, recall, f1, _ = precision_recall_fscore_support(
         y_true, y_pred, average="macro", zero_division=0
@@ -53,15 +40,7 @@ def compute_metrics(y_true, y_pred) -> dict:
     
     
 def classification_report_df(y_true, y_pred, labels: list[str]) -> pd.DataFrame:
-    """Per-emotion precision, recall, F1 and support, as a DataFrame.
- 
-    Args:
-        y_true, y_pred: true and predicted labels (integers).
-        labels (list[str]): emotion names, index = label id.
- 
-    Returns:
-        pd.DataFrame: one row per emotion + accuracy / macro / weighted averages.
-    """
+    """Per-emotion precision, recall, F1 and support, as a DataFrame."""
     raport = classification_report(
         y_true, y_pred, labels=list(range(len(labels))), target_names=labels,
         output_dict=True, zero_division=0,
@@ -71,22 +50,7 @@ def classification_report_df(y_true, y_pred, labels: list[str]) -> pd.DataFrame:
 
 def plot_confusion_matrix(y_true, y_pred, labels: list[str], title: str,
                           normalize: bool = True, save_path=None):
-    """Plot the confusion matrix (rows = true emotion, columns = predicted emotion).
- 
-    With normalize=True each row sums to 1, so the diagonal is the recall of each emotion
-    and off-diagonal cells show which emotions are confused with which — readable even
-    when classes have very different sizes.
- 
-    Args:
-        y_true, y_pred: true and predicted labels (integers).
-        labels (list[str]): emotion names.
-        title (str): figure title.
-        normalize (bool): show proportions per true class instead of raw counts.
-        save_path: optional path to save the figure as PNG.
- 
-    Returns:
-        pd.DataFrame: the (normalised) confusion matrix.
-    """
+    """Plot the confusion matrix (rows = true emotion, columns = predicted emotion)."""
     cm = confusion_matrix(y_true, y_pred, labels=list(range(len(labels))),
                           normalize="true" if normalize else None)
     cm_df = pd.DataFrame(cm, index=labels, columns=labels)
@@ -101,25 +65,14 @@ def plot_confusion_matrix(y_true, y_pred, labels: list[str], title: str,
     return cm_df
 
 def save_metrics(metrics: dict, path) -> None:
-    """Save a metrics dict as JSON (reused in the final comparison table, notebook 06)."""
+    """Save a metrics dict as JSON"""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2)
 
 def plot_history(history: dict, title: str, save_path=None):
-    """Plot training vs validation loss and accuracy, epoch by epoch (EMO-31).
- 
-    How to read it:
-      - both curves go down together            -> the model is learning
-      - train keeps improving, validation gets worse -> overfitting (memorising train)
-      - both stay high                          -> underfitting (model too simple / too few epochs)
- 
-    Args:
-        history (dict): `model.fit(...).history` (keys: loss, val_loss, accuracy, val_accuracy).
-        title (str): figure title (e.g. the model name).
-        save_path: optional path to save the figure as PNG.
-    """
+    """Plot training vs validation loss and accuracy, epoch by epoch"""
     epochs = range(1, len(history["loss"]) + 1)
     best_epoch = int(min(range(len(history["val_loss"])), key=history["val_loss"].__getitem__)) + 1
     

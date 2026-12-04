@@ -1,0 +1,10 @@
+{
+  "model": "LSTM",
+  "test": {
+    "accuracy": 0.8995,
+    "precision_macro": 0.8424,
+    "recall_macro": 0.8827,
+    "f1_macro": 0.8581,
+    "f1_weighted": 0.9018
+  }
+}
